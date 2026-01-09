@@ -96,3 +96,4 @@ final plausible = Plausible(
 
 - **User-Agent**: Plausible uses the User-Agent and IP address to calculate unique visitors. This package tries to provide a high-quality User-Agent string to ensure accurate analytics.
 - **Protocol**: Mobile apps don't have real URLs. By default, this package uses `app://localhost/` as a prefix. You can change this via the `appProtocol` parameter.
+- **Publishing**: See [docs/PUBLISHING.md](docs/PUBLISHING.md) for details on how this package is published to pub.dev.
