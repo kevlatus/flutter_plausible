@@ -1,39 +1,98 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
+# flutter_plausible
 
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
-
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
-
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
+A minimalist, lightweight Plausible Analytics integration for Flutter apps.
 
 ## Features
 
-TODO: List what your package can do. Maybe include images, gifs, or videos.
+- 🚀 **Lightweight**: No heavy dependencies, uses standard `http` package.
+- 📱 **Mobile First**: Automatically generates descriptive User-Agent strings for better device classification in Plausible.
+- 🛣️ **Route Tracking**: Includes `PlausibleObserver` for automatic page view tracking with Flutter's Navigator.
+- 🛠️ **Customizable**: Supports custom events, properties, and self-hosted Plausible instances.
 
-## Getting started
+## Installation
 
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
+Add `flutter_plausible` to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  flutter_plausible: ^0.0.1
+```
+
+Or run:
+
+```bash
+flutter pub add flutter_plausible
+```
 
 ## Usage
 
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
+### ⚙️ Initialization
+
+You can create a basic instance or use the `create()` factory to automatically generate a descriptive User-Agent string (recommended).
 
 ```dart
-const like = 'sample';
+// Recommended: generates User-Agent like "MyApp/1.0.0 (Android 14; Pixel 7)"
+final plausible = await Plausible.create(domain: 'example.com');
+
+// Constant initialization (Basic)
+final plausible = Plausible(domain: 'example.com');
 ```
 
-## Additional information
+### 📈 Manual Tracking
 
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.
+#### Page Views
+```dart
+await plausible.trackPageview('/home');
+```
+
+#### Custom Events
+```dart
+await plausible.trackEvent(
+  'Signup', 
+  props: {'method': 'Google'},
+  referrer: 'https://twitter.com',
+  screenWidth: 1080,
+);
+```
+
+### 🛣️ Automatic Route Tracking
+
+Add `PlausibleObserver` to your `MaterialApp` to automatically track every route change as a page view.
+
+```dart
+MaterialApp(
+  navigatorObservers: [
+    PlausibleObserver(plausible),
+  ],
+  // ...
+);
+```
+
+#### Custom Route Names
+If you use a routing library like `go_router` or want to customize how routes are named in Plausible, use the `nameExtractor`:
+
+```dart
+PlausibleObserver(
+  plausible,
+  nameExtractor: (Route<dynamic> route) {
+    if (route.settings.name == '/secret-page') return null; // Skip tracking
+    return route.settings.name?.replaceAll('/', ''); // Clean up name
+  },
+)
+```
+
+### 🏠 Self-Hosting
+
+If you are self-hosting Plausible, provide your server URL:
+
+```dart
+final plausible = Plausible(
+  domain: 'example.com',
+  serverUrl: 'https://plausible.custom-domain.com',
+);
+```
+
+## Additional Information
+
+- **User-Agent**: Plausible uses the User-Agent and IP address to calculate unique visitors. This package tries to provide a high-quality User-Agent string to ensure accurate analytics.
+- **Protocol**: Mobile apps don't have real URLs. By default, this package uses `app://localhost/` as a prefix. You can change this via the `appProtocol` parameter.
